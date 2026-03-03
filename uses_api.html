@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+
+<!--
+    @author: Gaby Suriel
+    @assignment: Using an API
+    @file: uses_api.html
+    @description:
+        Virtual museum experience using the Art Institute of Chicago API.
+        Users select an artistic movement and browse artworks sequentially.
+-->
+
+<title>Art Nouveau Virtual Museum</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Amarante&display=swap" rel="stylesheet">
+
+<style>
+
+/* =================== CSS/Style =================== */
+
+body {
+    margin: 0;
+    background: #0f0f12;
+    color: #d6d2c7;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+/* =================== Header =================== */
+
+/* Font: Picked Amarante as the font as I wanted an art nouveu vibe for the UI and concept. */
+/* UI: Went for a "dark mode" theme with gold accents to fit the art gallery/art nouveau vibe with a modern twist. */
+h1 {
+    font-family: 'Amarante', cursive;
+    font-size: 44px;
+    color: #c6a85b;
+    margin-top: 50px;
+    letter-spacing: 4px;
+}
+
+/* Subtitle: Tells viewer the overall utility of the website with API usage. */
+.subtitle {
+    color: #8c8577;
+    margin-bottom: 20px;
+}
+
+/* ============= Instructions for User ============== */
+
+/* Note: Tells user how to use the gallery and usage as a virtual gallery experience. */
+.instructions {
+    width: 80%;
+    max-width: 750px;
+    margin: 30px auto;
+    padding: 25px 35px;
+    background: #151417;
+    border: 1px solid #2c2c33;
+    border-radius: 8px;
+}
+
+.instructions h3 {
+    font-family: 'Amarante', cursive;
+    color: #c6a85b;
+}
+
+.instructions p {
+    color: #b9b3a5;
+    line-height: 1.5;
+}
+
+/* ============= Controls for Gallery ============== */
+
+/* Note: Styling for buttons/additions for controls user can use to navigate artworks. */
+.controls {
+    margin-bottom: 40px;
+}
+
+select {
+    padding: 8px 12px;
+    font-size: 16px;
+    background: #1a1a1f;
+    color: #d6d2c7;
+    border: 1px solid #2c2c33;
+    border-radius: 4px;
+}
+
+/* Note: Styled to have hover cursor change, rather than color change on hover. */
+button {
+    padding: 8px 12px;
+    font-size: 16px;
+    background: #c6a85b;
+    color: #0f0f12;
+    border: 1px solid #c6a85b;
+    margin-left: 8px;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+/* ============= Gallery Card Holder ============== */
+
+/* Note: Layout for displaying the artwork and its details from api in split card. */
+/* Flex: Needed and added for artwork to be side by side nicely. */
+.card {
+    width: 90%;
+    max-width: 1100px;
+    margin: 0 auto 80px auto;
+    background: #1a1a1f;
+    border: 1px solid #2c2c33;
+    border-radius: 12px;
+    display: flex;
+}
+
+/* Art-section: Art info side of the card. Shows the artwork.  */
+.art-section {
+    flex: 1;
+    padding: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Note: Added constraint for artwork size since the API provides very large images. */
+.image-section {
+    width: 100%;
+    max-width: 500px;
+    height: 450px;
+    background: #111;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Scaling for image shown.  */
+.image-section img {
+    max-width: 90%;
+    max-height: 90%;
+}
+
+/* Info section: For section of card that shows the details of the artwork. */
+.info-section {
+    flex: 1;
+    padding: 60px 50px;
+    text-align: left;
+    border-left: 1px solid #2c2c33;
+}
+
+.info-section h2 {
+    font-family: 'Amarante', cursive;
+    color: #c6a85b;
+    margin-top: 0;
+}
+
+.label {
+    color: #c6a85b;
+}
+
+.placeholder {
+    margin: 60px;
+    color: #777;
+}
+
+/* ============= Bottom Sig (made by gaby) ============== */
+
+.signature {
+    margin-top: 80px;
+    padding-bottom: 25px;
+    font-family: 'Amarante', cursive;
+    font-size: 16px;
+    color: #2a2a2f;
+    letter-spacing: 2px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="page-frame">
+
+<h1> GABY'S VIRTUAL MUSEUM</h1>
+<p class="subtitle">An immersive digital browsing experience powered by the Art Institute of Chicago API</p>
+
+<div class="instructions">
+    <h3>Enter the Museum</h3>
+    <p>
+        Select a artistic movement and browse artworks as if walking through
+        the different wings of a museum exhibition.
+    </p>
+</div>
+
+  <!-- Menu: Allows users to choose a style/theme to explore. -->
+<div class="controls">
+    <select id="category">
+        <option value="art nouveau">Art Nouveau</option>
+        <option value="symbolism">Symbolism</option>
+        <option value="impressionism">Impressionism</option>
+        <option value="post-impressionism">Post-Impressionism</option>
+        <option value="baroque">Baroque</option>
+        <option value="romanticism">Romanticism</option>
+        <option value="pre-raphaelite">Pre-Raphaelite</option>
+        <option value="art deco">Art Deco</option>
+        <option value="surrealism">Surrealism</option>
+        <option value="expressionism">Expressionism</option>
+    </select>
+
+    <!-- Buttons: Added so users can go back and forth between artworks.-->
+
+    <button onclick="loadApiArt()">Enter Gallery</button>
+    <button onclick="previousArt()">Previous</button>
+    <button onclick="nextArt()">Next</button>
+</div>
+
+    <!-- UI: Note to guide user/viewer on what to do to browse.-->
+<div id="display">
+    <div class="placeholder">
+        Choose a movement above to begin exploring.
+    </div>
+</div>
+
+    <!-- Added in a little signature, which I like to add to bottom of my sites. -->
+    <div class="signature">
+        design and concept by gaby
+    </div>
+
+</div>
+
+<script>
+
+/* Note: Array for API results with variable for shown artwork */
+var artworks = [];
+var currentIndex = 0;
+
+/* loadApiArt: This will load the art from the Art Institute of Chicago API.
+The institute documentation for API usage details how to only retreieve a set
+portion of fields as the API can provide alot. */
+
+/*  Documentation/API instructions from Art Institute: https://tinyurl.com/api-art-doc */
+
+function loadApiArt() {
+
+    var category = document.getElementById("category").value;
+
+    var url = "https://api.artic.edu/api/v1/artworks/search?q="
+        + category +
+        "&fields=id,title,artist_title,date_display,medium_display,image_id";
+
+    fetch(url)
+        .then(function(response) {
+            return response.json();
+        })
+        .then(function(data) {
+
+            artworks = data.data;
+            currentIndex = 0;
+
+            displayArtwork();
+        });
+}
+
+/* nextArt: Will go to the next artwork. */
+function nextArt() {
+
+    if (artworks.length === 0) {
+        return;
+    }
+
+    currentIndex = currentIndex + 1;
+
+    if (currentIndex >= artworks.length) {
+        currentIndex = 0;
+    }
+
+    displayArtwork();
+}
+
+/* previousArt: Will go to the previous/past artwork if user wants to go back. */
+function previousArt() {
+
+    if (artworks.length === 0) {
+        return;
+    }
+
+    currentIndex = currentIndex - 1;
+
+    if (currentIndex < 0) {
+        currentIndex = artworks.length - 1;
+    }
+
+    displayArtwork();
+}
+
+/* displayArtwork: Display currently shown artwork onto card from API pull. */
+function displayArtwork() {
+
+    var art = artworks[currentIndex];
+
+    var imageURL = "";
+    if (art.image_id != null) {
+        imageURL = "https://www.artic.edu/iiif/2/" +
+                   art.image_id +
+                   "/full/843,/0/default.jpg";
+    }
+
+    /* Fields from API for artwork. Some artworks may be missing details so placeholders
+    for if a field is not known is added. Fields used as Art Institute reccomends. */
+
+    /* Title: For title of the artwork. If not titled, then untitled. */
+    var title = art.title || "Untitled";
+    /* Artist: For artist of the artwork. If not not known, then unknown. */
+    var artist = art.artist_title || "Unknown";
+    /* Date: For origin date of the artwork. If not not known, then unknown. */
+    var date = art.date_display || "Unknown";
+    /* Medium: For artistic medium of the artwork. If not not known, then unknown. */
+    var medium = art.medium_display || "Unknown";
+
+    var output = "";
+
+    /* Gallery Card */
+    output += "<div class='card'>";
+
+        /* Left: Art Section of Card */
+        output += "<div class='art-section'>";
+
+            /* Image Portion in Art Section of Card. Assumes API will always find an image.
+            Considered making a conditional (if/else) to include error instance if image is not pulled, but
+            I feel the API for now will pull an image without error. */
+
+            output += "<div class='image-section'>";
+                output += "<img src='" + imageURL + "' alt='" + title + "'>";
+
+            output += "</div>";
+        output += "</div>";
+
+        /* Info Section of Card */
+        output += "<div class='info-section'>";
+            output += "<h2>" + title + "</h2>";
+            output += "<p><span class='label'>Artist:</span> " + artist + "</p>";
+            output += "<p><span class='label'>Date:</span> " + date + "</p>";
+            output += "<p><span class='label'>Medium:</span> " + medium + "</p>";
+
+        output += "</div>";
+    output += "</div>";
+
+    document.getElementById("display").innerHTML = output;
+}
+
+</script>
+
+</body>
+</html>
